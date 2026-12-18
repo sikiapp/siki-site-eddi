@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { createTestContext, readManifest, runCreateThread, runReply, runResolveUrl, runThread, runThreadList } from 'siki-site-plugin-sdk/testing'
-import type { FetchInit } from 'siki-site-plugin-sdk'
+import { createTestContext, readManifest, runCreateThread, runReply, runResolveUrl, runThread, runThreadList } from '@romtenma/siki-site-plugin-sdk/testing'
+import type { FetchInit } from '@romtenma/siki-site-plugin-sdk'
 import plugin, { datUrl, expiresAt, firstBody, HOST, splitAuthor, splitLevel, THREAD_LIMIT, writeUrl } from '../src/index'
 
 // SETTING.TXT, the lists and the dat here are written in the form bbs.eddibb.cc served

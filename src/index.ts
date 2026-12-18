@@ -9,7 +9,7 @@
 // (site eddibb.cc) continue.
 //
 // Reading: SETTING.TXT and the dat in Shift_JIS, with the parts in
-// siki-site-plugin-sdk/bbs2ch. The list is subject-metadent.txt, which adds each thread
+// @romtenma/siki-site-plugin-sdk/bbs2ch. The list is subject-metadent.txt, which adds each thread
 // starter's id as `[id★]`; subject.txt when that cannot be read. A dat that left the board
 // is redirected to its kako path. The level the site appends to names, `(L20 xxxx-xxxx)`,
 // comes off as Post.level; the identifier stays for Siki's 2ch slip handling.
@@ -19,10 +19,10 @@
 import type {
   BoardInfo, BoardRef, Post, PostContext, PostDraft, PostResult, SiteContext, SitePlugin, SiteRef, ThreadDraft,
   ThreadFetchOptions, ThreadPage, ThreadRef, ThreadRow,
-} from 'siki-site-plugin-sdk'
+} from '@romtenma/siki-site-plugin-sdk'
 import {
   boardInfoOf, parseDat, parseSetting, parseSubject, postForm, readDat, sendPost,
-} from 'siki-site-plugin-sdk/bbs2ch'
+} from '@romtenma/siki-site-plugin-sdk/bbs2ch'
 
 export const HOST = 'bbs.eddibb.cc'
 const ENCODING = 'cp932'
