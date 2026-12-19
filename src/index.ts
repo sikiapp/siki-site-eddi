@@ -17,11 +17,11 @@
 // See docs/Site_Plugin_2ch_Compatible_Plan.md §13 in the Siki repository.
 
 import type {
-  BoardInfo, BoardRef, Post, PostContext, PostDraft, PostResult, SiteContext, SitePlugin, SiteRef, ThreadDraft,
-  ThreadFetchOptions, ThreadPage, ThreadRef, ThreadRow,
+  BoardInfo, BoardMenuCategory, BoardMenuEntry, BoardRef, Post, PostContext, PostDraft, PostResult, SiteContext,
+  SitePlugin, SiteRef, ThreadDraft, ThreadFetchOptions, ThreadPage, ThreadRef, ThreadRow,
 } from '@romtenma/siki-site-plugin-sdk'
 import {
-  boardInfoOf, parseDat, parseSetting, parseSubject, postForm, readDat, sendPost,
+  boardInfoOf, parseDat, parseSetting, parseSubject, plainText, postForm, readDat, sendPost,
 } from '@romtenma/siki-site-plugin-sdk/bbs2ch'
 
 export const HOST = 'bbs.eddibb.cc'
@@ -35,6 +35,7 @@ const KEY_RE = /^\d{9,10}$/
 const boardOk = (board: string) => BOARD_RE.test(board) && !NOT_BOARDS.has(board.toLowerCase())
 const refOk = (ref: SiteRef) => ref.host === HOST && boardOk(ref.board) && (ref.type === 'board' || KEY_RE.test(ref.threadkey))
 
+export const TOP_URL = `https://${HOST}/`
 export const boardUrl = (board: string) => `https://${HOST}/${board}/`
 export const threadUrl = (board: string, key: string, res?: number) => `https://${HOST}/test/read.cgi/${board}/${key}/${res ? res : ''}`
 export const datUrl = (board: string, key: string) => `https://${HOST}/${board}/dat/${key}.dat`
@@ -121,6 +122,30 @@ export function parseThread(text: string, from = 1): { posts: Post[], title?: st
 /** Sent with posts besides the SDK's, as the built-in did. */
 export const POST_HEADERS: Record<string, string> = { 'accept-encoding': 'gzip, deflate, br' }
 
+/** Parses board links from the bbs.eddibb.cc top page into a BBSMenu category. */
+export function parseBoardMenu(html: string): BoardMenuCategory[] {
+  const boards: BoardMenuEntry[] = []
+  const seen = new Set<string>()
+  const linkRe = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s<>]+))[^>]*>([\s\S]*?)<\/a>/gi
+  for (const m of html.matchAll(linkRe)) {
+    const href = (m[1] ?? m[2] ?? m[3] ?? '').trim()
+    const title = plainText(m[4] ?? '')
+    if (!href || !title) continue
+    let parsedUrl: URL
+    try {
+      parsedUrl = new URL(href, TOP_URL)
+    } catch {
+      continue
+    }
+    if (parsedUrl.hostname.toLowerCase() !== HOST) continue
+    const b = parsedUrl.pathname.match(/^\/([^/]+)\/?$/)
+    if (!b || !boardOk(b[1]) || seen.has(b[1])) continue
+    seen.add(b[1])
+    boards.push({ title, url: boardUrl(b[1]) })
+  }
+  return boards.length ? [{ category: 'エッヂ', boards }] : []
+}
+
 const plugin: SitePlugin = {
   resolveUrl(url: URL): SiteRef | null {
     if (url.hostname.toLowerCase() !== HOST || !/^https?:$/.test(url.protocol)) return null
@@ -142,6 +167,12 @@ const plugin: SitePlugin = {
 
   buildUrl(ref: SiteRef): string {
     return ref.type === 'board' ? boardUrl(ref.board) : threadUrl(ref.board, ref.threadkey, ref.res)
+  },
+
+  async getBoards(ctx: SiteContext): Promise<BoardMenuCategory[]> {
+    const res = await ctx.fetch(TOP_URL)
+    if (res.status !== 200) throw new Error(`HTTP ${res.status}`)
+    return parseBoardMenu(res.text)
   },
 
   async getBoardInfo(ref: BoardRef, ctx: SiteContext): Promise<BoardInfo> {

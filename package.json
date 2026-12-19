@@ -1,6 +1,6 @@
 {
   "name": "siki-site-eddi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Siki site plugin for エッヂ (bbs.eddibb.cc)",
   "private": true,
   "main": "dist/index.js",
@@ -9,6 +9,7 @@
     "type": "site",
     "id": "eddi",
     "apiVersion": 1,
+    "apiLevel": 2,
     "title": "エッヂ (bbs.eddibb.cc)",
     "description": "bbs.eddibb.cc の板とスレッドを閲覧し、レスとスレッドを書き込む",
     "domains": [
@@ -32,7 +33,7 @@
     "pack": "npm run build && siki-site pack"
   },
   "devDependencies": {
-    "@romtenma/siki-site-plugin-sdk": "^1.1.0",
+    "@romtenma/siki-site-plugin-sdk": "^1.2.0",
     "@types/node": "^20.19.43",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
