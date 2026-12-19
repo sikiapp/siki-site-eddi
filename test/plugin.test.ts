@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { createTestContext, readManifest, runCreateThread, runReply, runResolveUrl, runThread, runThreadList } from '@romtenma/siki-site-plugin-sdk/testing'
 import type { FetchInit } from '@romtenma/siki-site-plugin-sdk'
-import plugin, { datUrl, expiresAt, firstBody, HOST, splitAuthor, splitLevel, THREAD_LIMIT, writeUrl } from '../src/index'
+import plugin, { datUrl, expiresAt, firstBody, HOST, parseBoardMenu, splitAuthor, splitLevel, THREAD_LIMIT, TOP_URL, writeUrl } from '../src/index'
 
 // SETTING.TXT, the lists and the dat here are written in the form bbs.eddibb.cc served
 // them (December 2026) rather than copied, so the tests hold no one's posts. ctx.fetch
@@ -199,4 +199,28 @@ test('the site\'s authentication answer asks to confirm, with the code and URL i
   answer = page('スレッドストッパーが働いたみたいなので書き込めません')
   assert.deepEqual((await runReply(plugin, thread, ctx, { message: 'a' }, domains)).result,
     { status: 'error', message: 'エラー！ スレッドストッパーが働いたみたいなので書き込めません' })
+})
+
+test('getBoards reads board links from the top page and skips non-board paths', async () => {
+  const html = [
+    '<html><body><h1>エッヂ掲示板</h1>',
+    '<a href="/experiment">試験板</a>',
+    '<a href="/liveedge/">エッヂ</a>',
+    '<a href="/liveedge">エッヂ重複</a>',
+    '<a href="/auth-code">認証ページ</a>',
+    '<a href="/terms">利用規約</a>',
+    '<a href="https://example.com/other">外部</a>',
+    '</body></html>',
+  ].join('\n')
+  const ctx = createTestContext({ routes: { [TOP_URL]: html } })
+  assert.deepEqual(await plugin.getBoards!(ctx), [
+    {
+      category: 'エッヂ',
+      boards: [
+        { title: '試験板', url: `https://${HOST}/experiment/` },
+        { title: 'エッヂ', url: `https://${HOST}/liveedge/` },
+      ],
+    },
+  ])
+  assert.deepEqual(parseBoardMenu('<html><body>no links</body></html>'), [])
 })
